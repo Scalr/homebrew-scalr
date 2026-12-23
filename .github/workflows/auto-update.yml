@@ -6,13 +6,18 @@ on:
     - cron: '0 9 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   check-for-updates:
     runs-on: ubuntu-latest
     
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      with:
+        persist-credentials: false
     
     - name: Get latest scalr-cli release
       id: latest-release
@@ -30,10 +35,13 @@ jobs:
     
     - name: Compare versions
       id: compare
+      env:
+        LATEST_VERSION: ${{ steps.latest-release.outputs.version }}
+        CURRENT_VERSION: ${{ steps.current-version.outputs.version }}
       run: |
-        if [ "${{ steps.latest-release.outputs.version }}" != "${{ steps.current-version.outputs.version }}" ]; then
+        if [ "${LATEST_VERSION}" != "${CURRENT_VERSION}" ]; then
           echo "update_needed=true" >> "$GITHUB_OUTPUT"
-          echo "New version available: ${{ steps.latest-release.outputs.version }}"
+          echo "New version available: ${LATEST_VERSION}"
         else
           echo "update_needed=false" >> "$GITHUB_OUTPUT"
           echo "Formula is up to date"
@@ -41,13 +49,15 @@ jobs:
     
     - name: Update formula if new version found
       if: steps.compare.outputs.update_needed == 'true'
+      env:
+        LATEST_VERSION: ${{ steps.latest-release.outputs.version }}
       run: |
         chmod +x ./update-formula.sh
-        ./update-formula.sh ${{ steps.latest-release.outputs.version }}
+        ./update-formula.sh "${LATEST_VERSION}"
 
     - name: Create Pull Request for update
       if: steps.compare.outputs.update_needed == 'true'
-      uses: peter-evans/create-pull-request@v6
+      uses: peter-evans/create-pull-request@c5a7806660adbe173f04e3e038b0ccdcd758773c # v6.1.0
       with:
         token: ${{ secrets.HOMEBREW_PAT }}
         commit-message: "Update scalr formula to version ${{ steps.latest-release.outputs.version }}"
