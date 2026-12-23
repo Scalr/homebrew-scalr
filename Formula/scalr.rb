@@ -1,9 +1,9 @@
 # typed: false
 # frozen_string_literal: true
 
-# CLI for Scalr remote state & operations backend
+# CLI for Scalr
 class Scalr < Formula
-  desc "CLI for Scalr remote state & operations backend"
+  desc "CLI for Scalr"
   homepage "https://scalr.com"
   url "https://github.com/Scalr/scalr-cli/archive/refs/tags/v0.18.0.tar.gz"
   sha256 "37fdf8d23d76937df1029d74f5496c7ae0b8af99785d014b051b1313c9a2813d"

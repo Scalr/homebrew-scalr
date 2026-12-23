@@ -1,6 +1,6 @@
 # Homebrew Scalr
 
-This is a Homebrew tap for [Scalr CLI](https://github.com/Scalr/scalr-cli), a command-line interface for Scalr remote state & operations backend.
+This is a Homebrew tap for [Scalr CLI](https://github.com/Scalr/scalr-cli), a command-line interface for Scalr. Scalr is a drop-in upgrade to Terraform Cloud.
 
 ## Installation
 
@@ -27,7 +27,7 @@ scalr --help
 ## Formula Information
 
 - **Package**: scalr
-- **Description**: CLI for Scalr remote state & operations backend
+- **Description**: CLI for Scalr
 - **Homepage**: https://scalr.com
 - **Source**: https://github.com/Scalr/scalr-cli
 - **License**: Apache-2.0
