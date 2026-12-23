@@ -62,8 +62,8 @@ jobs:
       run: |
         # setup-homebrew recreates .git, so checkout credentials are gone here
         gh auth setup-git
-        git push origin main || echo "Nothing new to push to main"
-        git push origin "v${VERSION}" || echo "Tag already pushed"
+        git push origin main
+        git push origin "v${VERSION}"
     
     - name: Create Release
       uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
