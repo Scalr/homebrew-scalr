@@ -8,28 +8,28 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: write
-
 jobs:
   update-and-publish:
     runs-on: macos-latest
+    permissions:
+      contents: write
     
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       with:
-        token: ${{ secrets.HOMEBREW_PAT }}
-        persist-credentials: true
+        persist-credentials: false
     
     - name: Set up Homebrew
       id: set-up-homebrew
-      uses: Homebrew/actions/setup-homebrew@master
+      uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
     
     - name: Update formula to new version
+      env:
+        VERSION: ${{ github.event.inputs.version }}
       run: |
         chmod +x ./update-formula.sh
-        ./update-formula.sh ${{ github.event.inputs.version }}
+        ./update-formula.sh "${VERSION}"
     
     - name: Test updated formula
       run: |
@@ -38,6 +38,8 @@ jobs:
         brew uninstall scalr
     
     - name: Commit updated formula
+      env:
+        VERSION: ${{ github.event.inputs.version }}
       run: |
         git config --local user.email "action@github.com"
         git config --local user.name "GitHub Action"
@@ -45,27 +47,27 @@ jobs:
         if git diff --cached --quiet; then
           echo "No changes to commit (formula already up to date)"
         else
-          git commit -m "Update scalr formula to version ${{ github.event.inputs.version }}"
+          git commit -m "Update scalr formula to version ${VERSION}"
         fi
-        if git rev-parse "v${{ github.event.inputs.version }}" >/dev/null 2>&1; then
-          echo "Tag v${{ github.event.inputs.version }} already exists, skipping"
+        if git rev-parse "v${VERSION}" >/dev/null 2>&1; then
+          echo "Tag v${VERSION} already exists, skipping"
         else
-          git tag -a "v${{ github.event.inputs.version }}" -m "Release version ${{ github.event.inputs.version }}"
+          git tag -a "v${VERSION}" -m "Release version ${VERSION}"
         fi
-    
-    - name: Configure git for pushing
-      run: |
-        git config --local url.https://x-access-token:${{ secrets.HOMEBREW_PAT }}@github.com/.insteadOf https://github.com/
     
     - name: Push changes and tags
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ github.event.inputs.version }}
       run: |
-        git push origin main || echo "Nothing new to push to main"
-        git push origin "v${{ github.event.inputs.version }}" || echo "Tag already pushed"
+        # setup-homebrew recreates .git, so checkout credentials are gone here
+        gh auth setup-git
+        git push origin main
+        git push origin "v${VERSION}"
     
     - name: Create Release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
       with:
-        token: ${{ secrets.HOMEBREW_PAT }}
         tag_name: "v${{ github.event.inputs.version }}"
         name: "Release v${{ github.event.inputs.version }}"
         body: |
